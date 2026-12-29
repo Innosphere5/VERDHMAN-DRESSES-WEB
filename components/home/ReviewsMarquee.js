@@ -57,7 +57,7 @@ function ReviewCard({ review }) {
   );
 }
 
-function ReviewMarqueeRow({ reviews, speed = 34, ariaLabel, repeat = 3 }) {
+function ReviewMarqueeRow({ reviews, speed = 34, ariaLabel, repeat = 3, paused = false }) {
   const groupRef = useRef(null);
   const [duration, setDuration] = useState(Math.round((repeat * reviews.length * 356) / speed));
 
@@ -92,7 +92,7 @@ function ReviewMarqueeRow({ reviews, speed = 34, ariaLabel, repeat = 3 }) {
 
   return (
     <div
-      className="vsu-reviews-marquee overflow-hidden w-full"
+      className={`vsu-reviews-marquee overflow-hidden w-full${paused ? " vsu-reviews-marquee-paused" : ""}`}
       aria-label={ariaLabel}
       style={{ "--vsu-reviews-duration": `${duration.toFixed(2)}s` }}
     >
@@ -120,8 +120,36 @@ function ReviewMarqueeRow({ reviews, speed = 34, ariaLabel, repeat = 3 }) {
 }
 
 export default function ReviewsMarquee() {
+  const sectionRef = useRef(null);
+  const [isInView, setIsInView] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(false);
+
+  useEffect(() => {
+    const handleVisibility = () => setIsTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, []);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => setIsInView(entry.isIntersecting));
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const isPaused = !isInView || isTabHidden;
+
   return (
     <section
+      ref={sectionRef}
       className="mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-10"
       aria-label="Parent reviews"
     >
@@ -134,12 +162,14 @@ export default function ReviewsMarquee() {
           reviews={placeholderReviewsRow1}
           speed={32}
           repeat={3}
+          paused={isPaused}
           ariaLabel="Parent reviews row 1"
         />
         <ReviewMarqueeRow
           reviews={placeholderReviewsRow2}
           speed={38}
           repeat={3}
+          paused={isPaused}
           ariaLabel="Parent reviews row 2"
         />
       </div>

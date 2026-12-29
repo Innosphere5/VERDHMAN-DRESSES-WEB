@@ -23,7 +23,11 @@ import MockSignInCard from "@/components/auth/MockSignInCard";
 import { useAuth } from "@/context/AuthContext";
 import { getOrderById } from "@/data/orders";
 import { shopConfig } from "@/lib/shopConfig";
-import { startOrderTrackSweep, VERTICAL_BEAM_STYLE } from "@/lib/orderSweep";
+import {
+  startOrderTrackSweep,
+  attachSweepVisibility,
+  VERTICAL_BEAM_STYLE,
+} from "@/lib/orderSweep";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
@@ -50,6 +54,7 @@ function renderStatusIcon(status) {
 export default function OrderDetailClient({ orderId }) {
   const { isSignedIn, isHydrated } = useAuth();
   const order = getOrderById(orderId);
+  const verticalTrackRef = useRef(null);
   const verticalBeamRefs = useRef([]);
 
   const isCancelledOrRejected = Boolean(
@@ -86,7 +91,12 @@ export default function OrderDetailClient({ orderId }) {
       .slice(0, completedVerticalSegments)
       .filter(Boolean);
     const animations = startOrderTrackSweep(elements, { direction: "vertical" });
+    const detachVisibility = attachSweepVisibility(
+      animations,
+      verticalTrackRef.current
+    );
     return () => {
+      detachVisibility();
       animations.forEach((anim) => anim.cancel());
     };
   }, [isHydrated, isSignedIn, completedVerticalSegments, orderId]);
@@ -224,7 +234,11 @@ export default function OrderDetailClient({ orderId }) {
             </div>
           </div>
         ) : (
-          <ol className="space-y-0" aria-label="Order tracking timeline">
+          <ol
+            ref={verticalTrackRef}
+            className="space-y-0"
+            aria-label="Order tracking timeline"
+          >
             {order.timeline.map((step, idx) => {
               const isLast = idx === order.timeline.length - 1;
               return (

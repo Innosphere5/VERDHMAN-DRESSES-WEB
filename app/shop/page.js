@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, Suspense } from "react";
+import { useState, useMemo, useEffect, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Zap, LayoutGrid, Check } from "lucide-react";
 import Tabs from "@/components/ui/Tabs";
@@ -22,6 +22,13 @@ function ShopContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const { addToCart } = useCart();
   const [bundleAdded, setBundleAdded] = useState(false);
+  const bundleTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (bundleTimerRef.current) clearTimeout(bundleTimerRef.current);
+    };
+  }, []);
 
   // Directly derive activeCategory without cascading setState in an effect
   const activeCategory = categoryParam || internalCategory;
@@ -87,7 +94,8 @@ function ShopContent() {
       "Greenfield / DPS Standard"
     );
     setBundleAdded(true);
-    setTimeout(() => setBundleAdded(false), 2000);
+    if (bundleTimerRef.current) clearTimeout(bundleTimerRef.current);
+    bundleTimerRef.current = setTimeout(() => setBundleAdded(false), 2000);
   };
 
   return (

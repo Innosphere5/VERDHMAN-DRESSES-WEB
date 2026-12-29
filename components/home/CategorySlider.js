@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
@@ -10,10 +10,23 @@ import { SLIDER_INTERVAL_MS } from "@/lib/config";
 
 export default function CategorySlider() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isInteracting, setIsInteracting] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(false);
+  const [isInView, setIsInView] = useState(false);
   const sliderRef = useRef(null);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
+
+  const isPaused = isInteracting || isTabHidden || !isInView;
+
+  const categoryItems = useMemo(
+    () =>
+      categoryCards.map((category) => ({
+        ...category,
+        minPrice: getCategoryMinPrice(category.id),
+      })),
+    []
+  );
 
   const totalCards = categoryCards.length; // 6 cards
 
@@ -45,33 +58,41 @@ export default function CategorySlider() {
     setCurrentIndex((prev) => (prev <= 0 ? maxIndex : prev - 1));
   }, [maxIndex]);
 
-  // Autoplay every 5000ms with pause on hover/focus and tab hide
+  // Track tab visibility independently so autoplay resumes properly
+  useEffect(() => {
+    const handleVisibility = () => setIsTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, []);
+
+  // Pause autoplay while slider is scrolled off screen
+  useEffect(() => {
+    const el = sliderRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => setIsInView(entry.isIntersecting));
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Autoplay when visible, active tab, and not interacting
   useEffect(() => {
     if (isPaused) return;
-
-    // Check prefers-reduced-motion
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
 
-    const interval = setInterval(() => {
-      nextSlide();
-    }, SLIDER_INTERVAL_MS);
-
-    const handleVisibility = () => {
-      if (document.hidden) {
-        setIsPaused(true);
-      } else {
-        setIsPaused(false);
-      }
-    };
-
-    document.addEventListener("visibilitychange", handleVisibility);
-
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", handleVisibility);
-    };
+    const interval = setInterval(nextSlide, SLIDER_INTERVAL_MS);
+    return () => clearInterval(interval);
   }, [isPaused, nextSlide]);
 
   // Touch handlers for swipe
@@ -97,10 +118,10 @@ export default function CategorySlider() {
   return (
     <div
       className="relative w-full"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
+      onMouseEnter={() => setIsInteracting(true)}
+      onMouseLeave={() => setIsInteracting(false)}
+      onFocus={() => setIsInteracting(true)}
+      onBlur={() => setIsInteracting(false)}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -114,8 +135,8 @@ export default function CategorySlider() {
             transform: `translateX(-${currentIndex * (100 / visibleCount)}%)`,
           }}
         >
-          {categoryCards.map((category) => {
-            const minPrice = getCategoryMinPrice(category.id);
+          {categoryItems.map((category) => {
+            const { minPrice } = category;
 
             return (
               <div
@@ -133,6 +154,7 @@ export default function CategorySlider() {
                       src={category.image}
                       alt={category.title}
                       fill
+                      loading="lazy"
                       className="object-cover"
                       sizes="(max-width: 640px) 85vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
                     />

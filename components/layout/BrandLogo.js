@@ -25,6 +25,7 @@ export default function BrandLogo() {
     const anims = startSequentialLetterSweep(sweepRefs.current, {
       letterDurationMs: NAV_LETTER_SWEEP_MS,
       pauseMs: NAV_WORDMARK_PAUSE_MS,
+      startPaused: typeof document !== "undefined" ? document.hidden : false,
       buildKeyframes: ({ startOffset, endOffset }) => {
         const frames = [];
         if (startOffset > 0) {
@@ -39,7 +40,16 @@ export default function BrandLogo() {
       },
     });
 
+    const handleVisibility = () => {
+      anims.forEach((anim) => {
+        if (document.hidden) anim.pause();
+        else anim.play();
+      });
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
     return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
       anims.forEach((anim) => anim.cancel());
     };
   }, []);

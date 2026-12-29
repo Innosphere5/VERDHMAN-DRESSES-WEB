@@ -93,7 +93,8 @@ export default function Header() {
 
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, "change", (latest) => {
-    setScrolled(latest > 8);
+    const nextScrolled = latest > 8;
+    setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
   });
 
   const routeActiveHref = getActiveHref(pathname);

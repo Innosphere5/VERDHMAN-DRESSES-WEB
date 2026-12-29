@@ -222,7 +222,8 @@ body {
   animation: vsu-reviews-scroll var(--vsu-reviews-duration, 48s) linear infinite;
 }
 
-.vsu-reviews-marquee:hover .vsu-reviews-track {
+.vsu-reviews-marquee:hover .vsu-reviews-track,
+.vsu-reviews-marquee-paused .vsu-reviews-track {
   animation-play-state: paused;
 }
 

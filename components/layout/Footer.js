@@ -120,6 +120,14 @@ export default function Footer() {
   const pointerDownRef = useRef(null);
   const zoomAnimRef = useRef(null);
   const [isWordmarkInView, setIsWordmarkInView] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(false);
+
+  // Track tab visibility so footer sweep pauses when tab is hidden
+  useEffect(() => {
+    const handleVisibility = () => setIsTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, []);
 
   // Observe wordmark visibility to pause/resume sweep when off screen
   useEffect(() => {
@@ -183,14 +191,15 @@ export default function Footer() {
 
   // Play or pause all 8 letter animations together in lockstep
   useEffect(() => {
+    const shouldPlay = isWordmarkInView && !isTabHidden;
     sweepAnimsRef.current.forEach((anim) => {
-      if (isWordmarkInView) {
+      if (shouldPlay) {
         anim.play();
       } else {
         anim.pause();
       }
     });
-  }, [isWordmarkInView]);
+  }, [isWordmarkInView, isTabHidden]);
 
   useEffect(() => {
     return () => {

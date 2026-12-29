@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Mail, Lock, LogIn } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -14,10 +14,18 @@ export default function MockSignInCard({
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const authTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (authTimerRef.current) clearTimeout(authTimerRef.current);
+    };
+  }, []);
 
   const handleGoogle = () => {
     setSubmitting(true);
-    setTimeout(() => {
+    if (authTimerRef.current) clearTimeout(authTimerRef.current);
+    authTimerRef.current = setTimeout(() => {
       signInWithGoogle();
       setSubmitting(false);
       onSuccess?.();
@@ -40,7 +48,8 @@ export default function MockSignInCard({
     if (Object.keys(nextErrors).length > 0) return;
 
     setSubmitting(true);
-    setTimeout(() => {
+    if (authTimerRef.current) clearTimeout(authTimerRef.current);
+    authTimerRef.current = setTimeout(() => {
       signInWithEmail(trimmedEmail);
       setSubmitting(false);
       onSuccess?.();

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Check } from "lucide-react";
-import { startOrderTrackSweep } from "@/lib/orderSweep";
+import { startOrderTrackSweep, attachSweepVisibility } from "@/lib/orderSweep";
 import { cn } from "@/lib/cn";
 
 export default function OrderStepper({
@@ -10,6 +10,7 @@ export default function OrderStepper({
   steps = ["Placed", "Packed", "Shipped", "Delivered"],
   cancelled = false,
 }) {
+  const rootRef = useRef(null);
   const beamRefs = useRef([]);
 
   const isCancelled =
@@ -27,14 +28,16 @@ export default function OrderStepper({
     if (completedSegments <= 0) return;
     const elements = beamRefs.current.slice(0, completedSegments);
     const animations = startOrderTrackSweep(elements, { direction: "horizontal" });
+    const detachVisibility = attachSweepVisibility(animations, rootRef.current);
 
     return () => {
+      detachVisibility();
       animations.forEach((anim) => anim.cancel());
     };
   }, [completedSegments]);
 
   return (
-    <div className="w-full py-1">
+    <div ref={rootRef} className="w-full py-1">
       <div className="relative flex items-center justify-between">
         {/* Segmented horizontal track (4px tall, circles stay on top at z-10) */}
         <div
