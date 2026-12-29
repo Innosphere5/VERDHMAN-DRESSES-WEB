@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Package,
   Heart,
@@ -18,11 +19,16 @@ import {
 import { orders } from "@/data/orders";
 import { useWishlist } from "@/context/WishlistContext";
 import { useProfile } from "@/context/ProfileContext";
+import { useAuth } from "@/context/AuthContext";
+import MockSignInCard from "@/components/auth/MockSignInCard";
 import ProfileModal from "@/components/profile/ProfileModal";
 
-export default function AccountPage() {
+function AccountContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { wishlist } = useWishlist();
   const { profile } = useProfile();
+  const { isSignedIn, isHydrated, signOut } = useAuth();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const activeOrdersCount = orders.filter(
@@ -33,11 +39,35 @@ export default function AccountPage() {
       o.status === "placed"
   ).length;
 
-  const handleLogout = () => {
-    if (confirm("Are you sure you want to log out of Vardhman School Uniforms?")) {
-      alert("Logged out successfully.");
+  const handleSignInSuccess = () => {
+    const nextParam = searchParams.get("next");
+    if (nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")) {
+      router.replace(nextParam);
     }
   };
+
+  const handleLogout = () => {
+    setIsEditModalOpen(false);
+    signOut();
+  };
+
+  if (!isHydrated) {
+    return (
+      <div className="mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-10 py-10 md:py-16 min-h-[50vh]" />
+    );
+  }
+
+  if (!isSignedIn) {
+    return (
+      <div className="mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-10 py-10 md:py-16">
+        <MockSignInCard
+          title="Sign in to your account"
+          subtitle="Manage your profile, saved addresses, orders, and wishlist."
+          onSuccess={handleSignInSuccess}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-10 py-6 md:py-10 space-y-6">
@@ -131,9 +161,8 @@ export default function AccountPage() {
                 <ChevronRight size={16} className="text-muted" />
               </button>
 
-              <button
-                type="button"
-                onClick={() => alert(`Saved addresses: ${profile.address?.full || profile.address?.line || "Ludhiana"}`)}
+              <Link
+                href="/checkout/address"
                 className="w-full py-3 flex items-center justify-between text-left hover:text-brand transition group"
               >
                 <div className="flex items-center gap-3 text-ink group-hover:text-brand">
@@ -141,7 +170,7 @@ export default function AccountPage() {
                   <span className="text-sm font-medium">Saved addresses</span>
                 </div>
                 <ChevronRight size={16} className="text-muted" />
-              </button>
+              </Link>
 
               <button
                 type="button"
@@ -158,9 +187,8 @@ export default function AccountPage() {
                 </div>
               </button>
 
-              <button
-                type="button"
-                onClick={() => alert("Notification settings configured.")}
+              <Link
+                href="/notifications"
                 className="w-full py-3 flex items-center justify-between text-left hover:text-brand transition group"
               >
                 <div className="flex items-center gap-3 text-ink group-hover:text-brand">
@@ -168,7 +196,7 @@ export default function AccountPage() {
                   <span className="text-sm font-medium">Notification settings</span>
                 </div>
                 <ChevronRight size={16} className="text-muted" />
-              </button>
+              </Link>
             </div>
           </div>
 
@@ -179,9 +207,8 @@ export default function AccountPage() {
             </h2>
 
             <div className="divide-y divide-line">
-              <button
-                type="button"
-                onClick={() => alert("Privacy policy and institutional data agreements.")}
+              <Link
+                href="/privacy"
                 className="w-full py-3 flex items-center justify-between text-left hover:text-brand transition group"
               >
                 <div className="flex items-center gap-3 text-ink group-hover:text-brand">
@@ -189,7 +216,7 @@ export default function AccountPage() {
                   <span className="text-sm font-medium">Privacy center</span>
                 </div>
                 <ChevronRight size={16} className="text-muted" />
-              </button>
+              </Link>
 
               <button
                 type="button"
@@ -232,5 +259,17 @@ export default function AccountPage() {
         <ProfileModal onClose={() => setIsEditModalOpen(false)} />
       )}
     </div>
+  );
+}
+
+export default function AccountPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-10 py-10 md:py-16 min-h-[50vh]" />
+      }
+    >
+      <AccountContent />
+    </Suspense>
   );
 }

@@ -4,9 +4,12 @@ import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 import { ProfileProvider } from "@/context/ProfileContext";
+import { AuthProvider } from "@/context/AuthContext";
+import { NotificationProvider } from "@/context/NotificationContext";
+import MotionProvider from "@/components/providers/MotionProvider";
 import Header from "@/components/layout/Header";
+import PageTransition from "@/components/layout/PageTransition";
 import BottomNav from "@/components/layout/BottomNav";
-import Footer from "@/components/layout/Footer";
 import Toast from "@/components/ui/Toast";
 
 const roboto = Roboto({
@@ -47,22 +50,34 @@ export default function RootLayout({ children }) {
         <meta name="color-scheme" content="only light" />
         <meta name="theme-color" content="#FAF8F5" />
       </head>
-      <body className="min-h-screen flex flex-col bg-paper text-body font-sans antialiased">
-        <CartProvider>
-          <WishlistProvider>
-            <ProfileProvider>
-              <Suspense fallback={<div className="h-16 bg-paper" />}>
-                <Header />
-              </Suspense>
-              <main className="flex-1 pb-20 md:pb-0 bg-paper">{children}</main>
-              <Footer />
-              <Suspense fallback={null}>
-                <BottomNav />
-              </Suspense>
-              <Toast />
-            </ProfileProvider>
-          </WishlistProvider>
-        </CartProvider>
+      <body
+        className="min-h-screen flex flex-col bg-paper text-body font-sans antialiased"
+        suppressHydrationWarning
+      >
+        <MotionProvider>
+          <AuthProvider>
+            <NotificationProvider>
+              <CartProvider>
+                <WishlistProvider>
+                  <ProfileProvider>
+                    <Suspense fallback={<div className="h-16 bg-paper" />}>
+                      <Header />
+                    </Suspense>
+                    <main className="flex-1 bg-paper overflow-x-clip">
+                      <Suspense fallback={children}>
+                        <PageTransition>{children}</PageTransition>
+                      </Suspense>
+                    </main>
+                    <Suspense fallback={null}>
+                      <BottomNav />
+                    </Suspense>
+                    <Toast />
+                  </ProfileProvider>
+                </WishlistProvider>
+              </CartProvider>
+            </NotificationProvider>
+          </AuthProvider>
+        </MotionProvider>
       </body>
     </html>
   );

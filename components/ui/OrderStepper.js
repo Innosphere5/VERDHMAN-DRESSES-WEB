@@ -1,23 +1,67 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Check } from "lucide-react";
+import { startOrderTrackSweep } from "@/lib/orderSweep";
 import { cn } from "@/lib/cn";
 
 export default function OrderStepper({
   current = 1,
   steps = ["Placed", "Packed", "Shipped", "Delivered"],
+  cancelled = false,
 }) {
+  const beamRefs = useRef([]);
+
+  const isCancelled =
+    cancelled ||
+    current <= 0 ||
+    steps.some((s) => typeof s === "string" && s.toLowerCase() === "cancelled");
+
+  const totalSegments = Math.max(0, steps.length - 1);
+  const completedSegments = isCancelled
+    ? 0
+    : Math.max(0, Math.min(totalSegments, current - 1));
+
+  // Dynamically sequence each completed segment one after another using shared golden sweep
+  useEffect(() => {
+    if (completedSegments <= 0) return;
+    const elements = beamRefs.current.slice(0, completedSegments);
+    const animations = startOrderTrackSweep(elements, { direction: "horizontal" });
+
+    return () => {
+      animations.forEach((anim) => anim.cancel());
+    };
+  }, [completedSegments]);
+
   return (
     <div className="w-full py-1">
       <div className="relative flex items-center justify-between">
-        {/* Connecting horizontal line */}
-        <div className="absolute left-3 right-3 top-1/2 -translate-y-1/2 h-0.5 bg-line z-0">
-          <div
-            className="h-full bg-brand transition-all duration-300"
-            style={{
-              width: `${((Math.max(1, current) - 1) / (steps.length - 1)) * 100}%`,
-            }}
-          />
+        {/* Segmented horizontal track (4px tall, circles stay on top at z-10) */}
+        <div
+          className="absolute left-3 right-3 top-1/2 -translate-y-1/2 h-[4px] flex z-0"
+          aria-hidden="true"
+        >
+          {Array.from({ length: totalSegments }).map((_, segIdx) => {
+            const isCompletedSegment = segIdx < completedSegments;
+            return (
+              <div
+                key={segIdx}
+                className={cn(
+                  "relative flex-1 h-full overflow-hidden",
+                  isCompletedSegment ? "bg-brand" : "bg-line"
+                )}
+              >
+                {isCompletedSegment && (
+                  <span
+                    ref={(el) => {
+                      beamRefs.current[segIdx] = el;
+                    }}
+                    className="vsu-stepper-segment-beam"
+                  />
+                )}
+              </div>
+            );
+          })}
         </div>
 
         {/* Step dots */}
@@ -34,7 +78,7 @@ export default function OrderStepper({
                   isCompleted
                     ? "bg-brand border-brand text-white"
                     : isCurrent
-                    ? "bg-surface border-brand text-brand ring-4 ring-brand-tint"
+                    ? "bg-surface border-brand text-brand ring-4 ring-brand-tint step-current-pulse"
                     : "bg-surface border-line-strong text-muted"
                 )}
               >

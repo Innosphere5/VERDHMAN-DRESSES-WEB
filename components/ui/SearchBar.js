@@ -20,14 +20,14 @@ export default function SearchBar({
         value={value}
         onChange={(e) => onChange?.(e.target.value)}
         placeholder={placeholder}
-        className="w-full bg-surface border border-line rounded-pill py-2.5 pl-11 pr-12 text-sm text-ink placeholder:text-muted focus:border-brand focus:ring-1 focus:ring-brand outline-none transition duration-150 shadow-soft"
+        className="motion-search-input w-full bg-surface border border-line rounded-pill py-2.5 pl-11 pr-12 text-sm text-ink placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none shadow-soft"
       />
       <div className="absolute right-3 flex items-center gap-1.5">
         {value && (
           <button
             type="button"
             onClick={onClear}
-            className="p-1 text-muted hover:text-ink rounded-full transition"
+            className="motion-btn p-1 text-muted hover:text-ink rounded-full"
             aria-label="Clear search"
           >
             <X size={15} strokeWidth={1.5} />
@@ -37,7 +37,7 @@ export default function SearchBar({
           <button
             type="button"
             onClick={onFilterClick}
-            className="p-1.5 text-muted hover:text-brand rounded-full transition"
+            className="motion-btn p-1.5 text-muted hover:text-brand rounded-full"
             aria-label="Filter options"
           >
             <SlidersHorizontal size={16} strokeWidth={1.5} />

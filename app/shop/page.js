@@ -104,7 +104,12 @@ function ShopContent() {
 
       {/* Stage Tabs: FOR YOU, PRIMARY, MIDDLE SCHOOL, SECONDARY */}
       <div>
-        <Tabs tabs={shopTabs} activeTab={activeTab} onChange={setActiveTab} />
+        <Tabs
+          tabs={shopTabs}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          layoutId="shop-tab"
+        />
       </div>
 
       {/* Heading with Layout Icon */}
@@ -140,7 +145,7 @@ function ShopContent() {
         <button
           type="button"
           onClick={handleAddBundle}
-          className="shrink-0 px-4 py-1.5 sm:py-2 rounded-btn bg-brand text-white font-bold text-[11px] uppercase tracking-wider hover:bg-brand-dark transition active:scale-[0.98] shadow-xs"
+          className="motion-btn shrink-0 px-4 py-1.5 sm:py-2 rounded-btn bg-brand text-white font-bold text-[11px] uppercase tracking-wider hover:bg-brand-dark shadow-xs"
         >
           {bundleAdded ? (
             <span className="flex items-center gap-1">
@@ -159,6 +164,7 @@ function ShopContent() {
           chips={categories}
           activeChip={activeCategory}
           onChange={handleCategoryChange}
+          layoutId="shop-category"
         />
       </div>
 
@@ -182,7 +188,7 @@ function ShopContent() {
               handleCategoryChange("all");
               setActiveTab("for-you");
             }}
-            className="mt-4 px-4 py-2 rounded-btn bg-ink text-white text-xs font-bold uppercase tracking-wider hover:bg-brand transition"
+            className="motion-btn mt-4 px-4 py-2 rounded-btn bg-ink text-white text-xs font-bold uppercase tracking-wider hover:bg-brand"
           >
             Reset Filters
           </button>

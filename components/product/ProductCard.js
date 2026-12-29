@@ -31,9 +31,9 @@ export default function ProductCard({
     activeBadge === "IN SET";
 
   return (
-    <div className="group relative bg-surface border border-line rounded-card overflow-hidden flex flex-col justify-between p-2.5 sm:p-3 transition-all duration-200 hover:shadow-card hover:border-line-strong">
+    <div className="group motion-card relative bg-surface border border-line rounded-card overflow-hidden flex flex-col justify-between p-2.5 sm:p-3 hover:border-line-strong">
       {/* Top Image area: bg-tile with a border-line border so white shirts stay visible */}
-      <div className="relative w-full aspect-square bg-tile rounded-[10px] overflow-hidden flex items-center justify-center mb-2.5 border border-line">
+      <div className="motion-card-media relative w-full aspect-square bg-tile rounded-[10px] overflow-hidden flex items-center justify-center mb-2.5 border border-line">
         {/* Top-left Badge */}
         {activeBadge && (
           <span
@@ -57,7 +57,7 @@ export default function ProductCard({
             toggleWishlist(product);
           }}
           aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-surface border border-line flex items-center justify-center text-muted hover:text-brand hover:scale-105 transition duration-150 shadow-xs"
+          className="motion-btn absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-surface border border-line flex items-center justify-center text-muted hover:text-brand shadow-xs"
         >
           <Heart
             size={13}
@@ -78,7 +78,7 @@ export default function ProductCard({
             src={product.image}
             alt={product.name}
             fill
-            className="group-hover:scale-105 transition duration-300 object-contain p-2"
+            className="object-contain p-2"
           />
         </Link>
       </div>
@@ -126,7 +126,7 @@ export default function ProductCard({
         <button
           type="button"
           onClick={() => addToCart(product, product.sizes?.[0] || "30")}
-          className="w-full mt-1 bg-ink hover:bg-brand text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider py-2 px-2.5 rounded-btn transition duration-150 flex items-center justify-center gap-1.5 active:scale-[0.98] shadow-xs"
+          className="motion-btn w-full mt-1 bg-ink hover:bg-brand text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider py-2 px-2.5 rounded-btn flex items-center justify-center gap-1.5 shadow-xs"
         >
           <ShoppingCart size={13} strokeWidth={2} />
           ADD TO CART

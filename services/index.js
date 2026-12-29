@@ -3,3 +3,6 @@ export * from "./productService";
 export * from "./schoolService";
 export * from "./orderService";
 export * from "./userService";
+export * from "./notificationService";
+export * from "./addressService";
+export * from "./faqService";

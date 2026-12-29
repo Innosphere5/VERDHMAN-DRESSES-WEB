@@ -124,16 +124,16 @@ export default function CategorySlider() {
               >
                 <Link
                   href={`/shop?category=${category.id}`}
-                  className="group relative bg-surface border border-line rounded-card overflow-hidden p-3 md:p-4 flex flex-col justify-between aspect-[4/4.8] sm:aspect-[4/4.5] hover:shadow-card hover:border-line-strong transition duration-200 block h-full"
+                  className="group motion-card relative bg-surface border border-line rounded-card overflow-hidden p-3 md:p-4 flex flex-col justify-between aspect-[4/4.8] sm:aspect-[4/4.5] hover:border-line-strong block h-full"
                   aria-label={`Shop ${category.title} uniforms from ${formatPrice(minPrice)}`}
                 >
                   {/* Category Image */}
-                  <div className="relative w-full h-3/5 bg-tile rounded-[10px] overflow-hidden mb-2 border border-line">
+                  <div className="motion-card-media relative w-full h-3/5 bg-tile rounded-[10px] overflow-hidden mb-2 border border-line">
                     <Image
                       src={category.image}
                       alt={category.title}
                       fill
-                      className="object-cover group-hover:scale-105 transition duration-500"
+                      className="object-cover"
                       sizes="(max-width: 640px) 85vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
                     />
                   </div>
@@ -151,7 +151,7 @@ export default function CategorySlider() {
 
                     {/* Red circular arrow CTA */}
                     <span
-                      className="w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center shrink-0 group-hover:bg-brand-dark transition duration-150 shadow-xs"
+                      className="motion-arrow-r w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center shrink-0 group-hover:bg-brand-dark transition duration-150 shadow-xs"
                       aria-hidden="true"
                     >
                       <ArrowRight size={15} strokeWidth={2.2} />
@@ -176,7 +176,7 @@ export default function CategorySlider() {
               aria-label={`Go to slide group ${idx + 1}`}
               aria-selected={currentIndex === idx}
               role="tab"
-              className={`h-1.5 rounded-pill transition-all duration-300 ${
+              className={`h-1.5 rounded-pill transition-[width,background-color] duration-[250ms] ${
                 currentIndex === idx
                   ? "w-6 bg-brand"
                   : "w-2 bg-ink/20 hover:bg-ink/50"
@@ -191,7 +191,7 @@ export default function CategorySlider() {
             type="button"
             onClick={prevSlide}
             aria-label="Previous categories"
-            className="w-8 h-8 rounded-full border border-line bg-surface hover:bg-tile text-ink flex items-center justify-center transition disabled:opacity-40"
+            className="motion-btn w-8 h-8 rounded-full border border-line bg-surface hover:bg-tile text-ink flex items-center justify-center disabled:opacity-40"
           >
             <ChevronLeft size={16} strokeWidth={2} />
           </button>
@@ -199,7 +199,7 @@ export default function CategorySlider() {
             type="button"
             onClick={nextSlide}
             aria-label="Next categories"
-            className="w-8 h-8 rounded-full border border-line bg-surface hover:bg-tile text-ink flex items-center justify-center transition disabled:opacity-40"
+            className="motion-btn w-8 h-8 rounded-full border border-line bg-surface hover:bg-tile text-ink flex items-center justify-center disabled:opacity-40"
           >
             <ChevronRight size={16} strokeWidth={2} />
           </button>

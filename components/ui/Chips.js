@@ -1,10 +1,16 @@
 "use client";
 
+import { motion } from "motion/react";
 import { cn } from "@/lib/cn";
 
-export default function Chips({ chips, activeChip, onChange }) {
+const PILL_SPRING = { type: "spring", stiffness: 500, damping: 40 };
+
+export default function Chips({ chips, activeChip, onChange, layoutId }) {
   return (
-    <div className="flex gap-2 overflow-x-auto no-scrollbar py-1">
+    <motion.div
+      layoutScroll
+      className="flex gap-2 overflow-x-auto no-scrollbar py-1"
+    >
       {chips.map((chip) => {
         const id = typeof chip === "string" ? chip : chip.id;
         const label = typeof chip === "string" ? chip : chip.label;
@@ -16,17 +22,27 @@ export default function Chips({ chips, activeChip, onChange }) {
             type="button"
             onClick={() => onChange(id)}
             className={cn(
-              "px-3.5 py-1.5 rounded-pill text-xs font-bold uppercase tracking-wider whitespace-nowrap transition duration-150 shrink-0",
+              "motion-btn relative px-3.5 py-1.5 rounded-pill text-xs font-bold uppercase tracking-wider whitespace-nowrap shrink-0",
               isActive
-                ? "bg-ink text-white"
+                ? layoutId
+                  ? "text-white"
+                  : "bg-ink text-white"
                 : "bg-surface text-body border border-line hover:border-line-strong hover:text-ink hover:bg-tile"
             )}
             aria-pressed={isActive}
           >
-            {label}
+            {isActive && layoutId && (
+              <motion.span
+                layoutId={layoutId}
+                transition={PILL_SPRING}
+                className="absolute inset-0 rounded-pill bg-ink"
+                aria-hidden="true"
+              />
+            )}
+            <span className="relative z-10">{label}</span>
           </button>
         );
       })}
-    </div>
+    </motion.div>
   );
 }

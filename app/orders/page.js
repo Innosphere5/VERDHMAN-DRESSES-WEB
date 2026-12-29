@@ -1,15 +1,20 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Link from "next/link";
 import Image from "next/image";
+import { motion, AnimatePresence } from "motion/react";
 import { Scissors, CheckCircle, Package, Truck, RotateCcw } from "lucide-react";
 import Tabs from "@/components/ui/Tabs";
 import Badge from "@/components/ui/Badge";
 import OrderStepper from "@/components/ui/OrderStepper";
+import MockSignInCard from "@/components/auth/MockSignInCard";
+import { useAuth } from "@/context/AuthContext";
 import { orders } from "@/data/orders";
 import { formatPrice } from "@/lib/format";
 
 export default function OrdersPage() {
+  const { isSignedIn, isHydrated } = useAuth();
   const [activeTab, setActiveTab] = useState("ongoing");
 
   // Dynamic order tabs with live counts
@@ -53,6 +58,23 @@ export default function OrdersPage() {
     });
   }, [activeTab]);
 
+  if (!isHydrated) {
+    return (
+      <div className="mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-10 py-10 md:py-16 min-h-[50vh]" />
+    );
+  }
+
+  if (!isSignedIn) {
+    return (
+      <div className="mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-10 py-10 md:py-16">
+        <MockSignInCard
+          title="Sign in to view your orders"
+          subtitle="Track your uniform orders, delivery status, and receipts."
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-10 py-6 md:py-10 space-y-6 bg-paper text-ink">
       {/* Page Title & Active Requests Pill */}
@@ -72,11 +94,24 @@ export default function OrdersPage() {
 
       {/* Status Tabs: ONGOING / DELIVERED / CANCELLED with live counts */}
       <div>
-        <Tabs tabs={dynamicOrderTabs} activeTab={activeTab} onChange={setActiveTab} />
+        <Tabs
+          tabs={dynamicOrderTabs}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          layoutId="order-tab"
+        />
       </div>
 
       {/* Orders Grid (2 columns desktop, 1 column mobile) with equal height cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 items-stretch">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 items-stretch"
+        >
         {filteredOrders.length > 0 ? (
           filteredOrders.map((order) => {
             const isDelivered = order.status === "delivered";
@@ -195,42 +230,39 @@ export default function OrdersPage() {
                       <button
                         type="button"
                         onClick={() => alert(`Reordering items from #${order.id}`)}
-                        className="flex-1 py-2.5 px-4 rounded-btn bg-brand text-white font-bold text-xs uppercase tracking-wider hover:bg-brand-dark transition duration-150 active:scale-[0.98]"
+                        className="motion-btn flex-1 py-2.5 px-4 rounded-btn bg-brand text-white font-bold text-xs uppercase tracking-wider hover:bg-brand-dark"
                       >
                         REORDER
                       </button>
                       <button
                         type="button"
                         onClick={() => alert(`Exchange initiated for #${order.id}`)}
-                        className="flex-1 py-2.5 px-4 rounded-btn border border-ink text-ink font-bold text-xs uppercase tracking-wider bg-surface hover:bg-tile transition duration-150 active:scale-[0.98]"
+                        className="motion-btn flex-1 py-2.5 px-4 rounded-btn border border-ink text-ink font-bold text-xs uppercase tracking-wider bg-surface hover:bg-tile"
                       >
                         EXCHANGE
                       </button>
                     </>
                   ) : isCancelled ? (
-                    <button
-                      type="button"
-                      onClick={() => alert(`Viewing cancellation invoice for #${order.id}`)}
-                      className="w-full py-2.5 px-4 rounded-btn border border-ink text-ink font-bold text-xs uppercase tracking-wider bg-surface hover:bg-tile transition duration-150"
+                    <Link
+                      href={`/orders/${order.id}`}
+                      className="motion-btn w-full py-2.5 px-4 rounded-btn border border-ink text-ink font-bold text-xs uppercase tracking-wider bg-surface hover:bg-tile text-center"
                     >
                       VIEW RECEIPT
-                    </button>
+                    </Link>
                   ) : (
                     <>
-                      <button
-                        type="button"
-                        onClick={() => alert(`Tracking live package #${order.id}`)}
-                        className="flex-1 py-2.5 px-4 rounded-btn bg-brand text-white font-bold text-xs uppercase tracking-wider hover:bg-brand-dark transition duration-150 active:scale-[0.98]"
+                      <Link
+                        href={`/orders/${order.id}#tracking`}
+                        className="motion-btn flex-1 py-2.5 px-4 rounded-btn bg-brand text-white font-bold text-xs uppercase tracking-wider hover:bg-brand-dark text-center"
                       >
                         TRACK ORDER
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => alert(`Viewing details for #${order.id}`)}
-                        className="flex-1 py-2.5 px-4 rounded-btn border border-ink text-ink font-bold text-xs uppercase tracking-wider bg-surface hover:bg-tile transition duration-150 active:scale-[0.98]"
+                      </Link>
+                      <Link
+                        href={`/orders/${order.id}`}
+                        className="motion-btn flex-1 py-2.5 px-4 rounded-btn border border-ink text-ink font-bold text-xs uppercase tracking-wider bg-surface hover:bg-tile text-center"
                       >
                         VIEW DETAILS
-                      </button>
+                      </Link>
                     </>
                   )}
                 </div>
@@ -246,7 +278,8 @@ export default function OrdersPage() {
             </p>
           </div>
         )}
-      </div>
+        </motion.div>
+      </AnimatePresence>
 
       {/* Bottom Card: "Need fit adjustments?" */}
       <div className="bg-surface border border-line rounded-card p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-soft hover:shadow-card transition duration-200">
@@ -267,7 +300,7 @@ export default function OrdersPage() {
         <button
           type="button"
           onClick={() => alert("Tailor pickup request scheduled!")}
-          className="w-full sm:w-auto shrink-0 px-4 py-2 rounded-btn border border-ink text-ink text-xs font-bold uppercase tracking-wider bg-surface hover:bg-tile transition"
+          className="motion-btn w-full sm:w-auto shrink-0 px-4 py-2 rounded-btn border border-ink text-ink text-xs font-bold uppercase tracking-wider bg-surface hover:bg-tile"
         >
           Book Master Tailor
         </button>
