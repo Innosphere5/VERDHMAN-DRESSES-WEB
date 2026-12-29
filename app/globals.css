@@ -280,19 +280,6 @@ body {
   }
 }
 
-/* Scoped navbar active-link fallback before clip-path pill initializes on client */
-.vsu-nav[data-pill-ready="true"] .vsu-nav-link-active {
-  background-color: transparent;
-  color: var(--color-body, #3D3D3D);
-}
-.vsu-nav[data-pill-ready="true"] .vsu-nav-link-active:hover {
-  color: var(--color-ink, #111111);
-}
-.vsu-nav[data-pill-ready="true"] .vsu-nav-badge-active {
-  background-color: var(--color-brand, #B30000);
-  color: #FFFFFF;
-}
-
 /* Footer wordmark: gold sweep handled via shared WAAPI cycle in Footer.js */
 .vsu-wm-letter {
   user-select: none;
