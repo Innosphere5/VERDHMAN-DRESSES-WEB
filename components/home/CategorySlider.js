@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
@@ -10,10 +10,23 @@ import { SLIDER_INTERVAL_MS } from "@/lib/config";
 
 export default function CategorySlider() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isInteracting, setIsInteracting] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(false);
+  const [isInView, setIsInView] = useState(false);
   const sliderRef = useRef(null);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
+
+  const isPaused = isInteracting || isTabHidden || !isInView;
+
+  const categoryItems = useMemo(
+    () =>
+      categoryCards.map((category) => ({
+        ...category,
+        minPrice: getCategoryMinPrice(category.id),
+      })),
+    []
+  );
 
   const totalCards = categoryCards.length; // 6 cards
 
@@ -45,33 +58,41 @@ export default function CategorySlider() {
     setCurrentIndex((prev) => (prev <= 0 ? maxIndex : prev - 1));
   }, [maxIndex]);
 
-  // Autoplay every 5000ms with pause on hover/focus and tab hide
+  // Track tab visibility independently so autoplay resumes properly
+  useEffect(() => {
+    const handleVisibility = () => setIsTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, []);
+
+  // Pause autoplay while slider is scrolled off screen
+  useEffect(() => {
+    const el = sliderRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => setIsInView(entry.isIntersecting));
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Autoplay when visible, active tab, and not interacting
   useEffect(() => {
     if (isPaused) return;
-
-    // Check prefers-reduced-motion
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
 
-    const interval = setInterval(() => {
-      nextSlide();
-    }, SLIDER_INTERVAL_MS);
-
-    const handleVisibility = () => {
-      if (document.hidden) {
-        setIsPaused(true);
-      } else {
-        setIsPaused(false);
-      }
-    };
-
-    document.addEventListener("visibilitychange", handleVisibility);
-
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", handleVisibility);
-    };
+    const interval = setInterval(nextSlide, SLIDER_INTERVAL_MS);
+    return () => clearInterval(interval);
   }, [isPaused, nextSlide]);
 
   // Touch handlers for swipe
@@ -97,10 +118,10 @@ export default function CategorySlider() {
   return (
     <div
       className="relative w-full"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
+      onMouseEnter={() => setIsInteracting(true)}
+      onMouseLeave={() => setIsInteracting(false)}
+      onFocus={() => setIsInteracting(true)}
+      onBlur={() => setIsInteracting(false)}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -114,8 +135,8 @@ export default function CategorySlider() {
             transform: `translateX(-${currentIndex * (100 / visibleCount)}%)`,
           }}
         >
-          {categoryCards.map((category) => {
-            const minPrice = getCategoryMinPrice(category.id);
+          {categoryItems.map((category) => {
+            const { minPrice } = category;
 
             return (
               <div
@@ -124,16 +145,17 @@ export default function CategorySlider() {
               >
                 <Link
                   href={`/shop?category=${category.id}`}
-                  className="group relative bg-surface border border-line rounded-card overflow-hidden p-3 md:p-4 flex flex-col justify-between aspect-[4/4.8] sm:aspect-[4/4.5] hover:shadow-card hover:border-line-strong transition duration-200 block h-full"
+                  className="group motion-card relative bg-surface border border-line rounded-card overflow-hidden p-3 md:p-4 flex flex-col justify-between aspect-[4/4.8] sm:aspect-[4/4.5] hover:border-line-strong block h-full"
                   aria-label={`Shop ${category.title} uniforms from ${formatPrice(minPrice)}`}
                 >
                   {/* Category Image */}
-                  <div className="relative w-full h-3/5 bg-tile rounded-[10px] overflow-hidden mb-2 border border-line">
+                  <div className="motion-card-media relative w-full h-3/5 bg-tile rounded-[10px] overflow-hidden mb-2 border border-line">
                     <Image
                       src={category.image}
                       alt={category.title}
                       fill
-                      className="object-cover group-hover:scale-105 transition duration-500"
+                      loading="lazy"
+                      className="object-cover"
                       sizes="(max-width: 640px) 85vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
                     />
                   </div>
@@ -151,7 +173,7 @@ export default function CategorySlider() {
 
                     {/* Red circular arrow CTA */}
                     <span
-                      className="w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center shrink-0 group-hover:bg-brand-dark transition duration-150 shadow-xs"
+                      className="motion-arrow-r w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center shrink-0 group-hover:bg-brand-dark transition duration-150 shadow-xs"
                       aria-hidden="true"
                     >
                       <ArrowRight size={15} strokeWidth={2.2} />
@@ -176,7 +198,7 @@ export default function CategorySlider() {
               aria-label={`Go to slide group ${idx + 1}`}
               aria-selected={currentIndex === idx}
               role="tab"
-              className={`h-1.5 rounded-pill transition-all duration-300 ${
+              className={`h-1.5 rounded-pill transition-[width,background-color] duration-[250ms] ${
                 currentIndex === idx
                   ? "w-6 bg-brand"
                   : "w-2 bg-ink/20 hover:bg-ink/50"
@@ -191,7 +213,7 @@ export default function CategorySlider() {
             type="button"
             onClick={prevSlide}
             aria-label="Previous categories"
-            className="w-8 h-8 rounded-full border border-line bg-surface hover:bg-tile text-ink flex items-center justify-center transition disabled:opacity-40"
+            className="motion-btn w-8 h-8 rounded-full border border-line bg-surface hover:bg-tile text-ink flex items-center justify-center disabled:opacity-40"
           >
             <ChevronLeft size={16} strokeWidth={2} />
           </button>
@@ -199,7 +221,7 @@ export default function CategorySlider() {
             type="button"
             onClick={nextSlide}
             aria-label="Next categories"
-            className="w-8 h-8 rounded-full border border-line bg-surface hover:bg-tile text-ink flex items-center justify-center transition disabled:opacity-40"
+            className="motion-btn w-8 h-8 rounded-full border border-line bg-surface hover:bg-tile text-ink flex items-center justify-center disabled:opacity-40"
           >
             <ChevronRight size={16} strokeWidth={2} />
           </button>

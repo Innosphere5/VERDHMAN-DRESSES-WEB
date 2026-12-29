@@ -1,17 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle, ShieldCheck, Truck, CreditCard } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { user } from "@/data/user";
 import { orderService } from "@/services/orderService";
+import { addressService } from "@/services/addressService";
 
 export default function CheckoutPage() {
   const { cart, subtotal, clearCart } = useCart();
   const [step, setStep] = useState("review"); // review -> payment -> complete
   const [paymentMethod, setPaymentMethod] = useState("upi");
   const [orderNumber, setOrderNumber] = useState("");
+  const [selectedAddress, setSelectedAddress] = useState(null);
+
+  useEffect(() => {
+    const saved = addressService.getSelectedAddressData();
+    if (saved) {
+      // Defer state update to microtask so lint stays clean and hydration matches
+      Promise.resolve().then(() => setSelectedAddress(saved));
+    }
+  }, []);
 
   const finalTotal = subtotal;
 
@@ -83,13 +93,34 @@ export default function CheckoutPage() {
                 <Truck size={18} className="text-brand" />
                 Delivery Address
               </h2>
-              <span className="text-xs font-semibold text-brand">Verified</span>
+              <Link
+                href="/checkout/address"
+                className="text-xs font-bold text-brand hover:text-brand-dark hover:underline"
+              >
+                Change
+              </Link>
             </div>
-            <p className="text-sm font-bold text-ink">{user.address.name}</p>
-            <p className="text-xs text-muted leading-relaxed">
-              {user.address.full}
-            </p>
-            <p className="text-xs text-muted">Phone: {user.phone}</p>
+            {selectedAddress ? (
+              <>
+                <p className="text-sm font-bold text-ink">{selectedAddress.fullName}</p>
+                <p className="text-xs text-muted leading-relaxed">
+                  {selectedAddress.houseNo}, {selectedAddress.streetArea}
+                  {selectedAddress.landmark ? `, ${selectedAddress.landmark}` : ""},{" "}
+                  {selectedAddress.city}, {selectedAddress.state} {selectedAddress.pincode}
+                </p>
+                <p className="text-xs text-muted font-tabular">
+                  Phone: {selectedAddress.mobile}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-bold text-ink">{user.address.name}</p>
+                <p className="text-xs text-muted leading-relaxed">
+                  {user.address.full}
+                </p>
+                <p className="text-xs text-muted">Phone: {user.phone}</p>
+              </>
+            )}
           </div>
 
           {/* Payment Method */}

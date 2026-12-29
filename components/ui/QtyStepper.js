@@ -17,7 +17,7 @@ export default function QtyStepper({
         type="button"
         onClick={() => onChange?.(Math.max(min, value - 1))}
         disabled={value <= min}
-        className={`flex items-center justify-center text-ink hover:bg-tile active:bg-line transition disabled:opacity-30 disabled:cursor-not-allowed ${
+        className={`motion-btn flex items-center justify-center text-ink hover:bg-tile active:bg-line disabled:opacity-30 disabled:cursor-not-allowed ${
           isSmall ? "w-7 h-7" : "w-8 h-8"
         }`}
         aria-label="Decrease quantity"
@@ -37,7 +37,7 @@ export default function QtyStepper({
         type="button"
         onClick={() => onChange?.(Math.min(max, value + 1))}
         disabled={value >= max}
-        className={`flex items-center justify-center text-ink hover:bg-tile active:bg-line transition disabled:opacity-30 disabled:cursor-not-allowed ${
+        className={`motion-btn flex items-center justify-center text-ink hover:bg-tile active:bg-line disabled:opacity-30 disabled:cursor-not-allowed ${
           isSmall ? "w-7 h-7" : "w-8 h-8"
         }`}
         aria-label="Increase quantity"

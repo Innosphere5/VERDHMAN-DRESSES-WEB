@@ -2,11 +2,14 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import { motion, AnimatePresence } from "motion/react";
 import { ArrowUpRight, PhoneCall, HelpCircle, GraduationCap } from "lucide-react";
 import Tabs from "@/components/ui/Tabs";
 import SearchBar from "@/components/ui/SearchBar";
 import Badge from "@/components/ui/Badge";
+import Reveal from "@/components/ui/Reveal";
 import { schools } from "@/data/schools";
+import { shopConfig } from "@/lib/shopConfig";
 import { cn } from "@/lib/cn";
 
 export default function SchoolsPage() {
@@ -82,86 +85,99 @@ export default function SchoolsPage() {
           tabs={dynamicSchoolTabs}
           activeTab={activeTab}
           onChange={setActiveTab}
+          layoutId="school-filter"
         />
       </div>
 
       {/* School Cards Grid (3 columns desktop, 2 tablet, 1 mobile) */}
       {displayedSchools.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 items-stretch">
-          {displayedSchools.map((school) => (
-            <div
-              key={school.id}
-              className="group bg-surface border border-line rounded-card p-4 md:p-5 flex flex-col justify-between hover:shadow-card hover:border-line-strong transition duration-200 h-full"
-            >
-              <div>
-                {/* Header: Unique Monogram / Crest Badge + Board Badge */}
-                <div className="flex items-start gap-3">
-                  <div
-                    className={cn(
-                      "w-12 h-12 rounded-[10px] border flex items-center justify-center shrink-0 shadow-2xs font-bold text-base",
-                      school.monogramBg || "bg-tile text-ink border-line"
-                    )}
-                  >
-                    {school.monogram}
-                  </div>
+        <motion.ul
+          layout
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 items-stretch relative"
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {displayedSchools.map((school) => (
+              <motion.li
+                key={school.id}
+                layout
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.25 }}
+                className="flex"
+              >
+                <div className="group motion-card bg-surface border border-line rounded-card p-4 md:p-5 flex flex-col justify-between hover:border-line-strong h-full w-full">
+                  <div>
+                    {/* Header: Unique Monogram / Crest Badge + Board Badge */}
+                    <div className="flex items-start gap-3">
+                      <div
+                        className={cn(
+                          "w-12 h-12 rounded-[10px] border flex items-center justify-center shrink-0 shadow-2xs font-bold text-base",
+                          school.monogramBg || "bg-tile text-ink border-line"
+                        )}
+                      >
+                        {school.monogram}
+                      </div>
 
-                  <div className="flex-1 min-w-0">
-                    <div className="mb-1">
-                      <Badge variant={school.boardColor || "brand"} size="sm">
-                        {school.board}
-                      </Badge>
+                      <div className="flex-1 min-w-0">
+                        <div className="mb-1">
+                          <Badge variant={school.boardColor || "brand"} size="sm">
+                            {school.board}
+                          </Badge>
+                        </div>
+
+                        {/* Clamped Name to 2 lines with reserved minimum height for grid symmetry */}
+                        <h2
+                          className="text-base md:text-lg font-bold text-ink leading-snug group-hover:text-brand transition line-clamp-2 min-h-[2.8rem]"
+                          title={school.name}
+                        >
+                          {school.name}
+                        </h2>
+                        <p className="text-xs text-muted truncate mt-0.5">
+                          {school.location}
+                        </p>
+                      </div>
                     </div>
 
-                    {/* Clamped Name to 2 lines with reserved minimum height for grid symmetry */}
-                    <h2
-                      className="text-base md:text-lg font-bold text-ink leading-snug group-hover:text-brand transition line-clamp-2 min-h-[2.8rem]"
-                      title={school.name}
+                    {/* Class Range */}
+                    <div className="mt-4 pt-3 border-t border-line flex items-center justify-between text-xs text-muted">
+                      <span>{school.classes}</span>
+                    </div>
+
+                    {/* Uniform Colors swatch row */}
+                    <div className="mt-2.5 flex items-center gap-2 text-xs text-ink font-medium">
+                      <span className="text-muted text-[11px]">Uniform:</span>
+                      <div className="flex items-center gap-1.5">
+                        {school.uniformColors?.map((color, idx) => (
+                          <span
+                            key={idx}
+                            className="w-3.5 h-3.5 rounded-full border border-line-strong inline-block shrink-0 shadow-2xs"
+                            style={{ backgroundColor: color }}
+                            title={school.uniformColorNames?.[idx] || color}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-[11px] text-muted truncate">
+                        ({school.uniformColorNames?.join(", ")})
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Full-width VIEW UNIFORM LIST button pinned to the bottom */}
+                  <div className="mt-5 pt-3 border-t border-line">
+                    <Link
+                      href={`/schools/${school.slug}`}
+                      className="motion-btn school-card-btn motion-arrow-ur w-full flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-btn border border-ink text-ink text-xs font-bold uppercase tracking-wider"
                     >
-                      {school.name}
-                    </h2>
-                    <p className="text-xs text-muted truncate mt-0.5">
-                      {school.location}
-                    </p>
+                      View uniform list
+                      <ArrowUpRight size={14} strokeWidth={2} />
+                    </Link>
                   </div>
                 </div>
-
-                {/* Class Range */}
-                <div className="mt-4 pt-3 border-t border-line flex items-center justify-between text-xs text-muted">
-                  <span>{school.classes}</span>
-                </div>
-
-                {/* Uniform Colors swatch row */}
-                <div className="mt-2.5 flex items-center gap-2 text-xs text-ink font-medium">
-                  <span className="text-muted text-[11px]">Uniform:</span>
-                  <div className="flex items-center gap-1.5">
-                    {school.uniformColors?.map((color, idx) => (
-                      <span
-                        key={idx}
-                        className="w-3.5 h-3.5 rounded-full border border-line-strong inline-block shrink-0 shadow-2xs"
-                        style={{ backgroundColor: color }}
-                        title={school.uniformColorNames?.[idx] || color}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-[11px] text-muted truncate">
-                    ({school.uniformColorNames?.join(", ")})
-                  </span>
-                </div>
-              </div>
-
-              {/* Full-width VIEW UNIFORM LIST button pinned to the bottom */}
-              <div className="mt-5 pt-3 border-t border-line">
-                <Link
-                  href={`/schools/${school.slug}`}
-                  className="w-full flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-btn border border-ink text-ink text-xs font-bold uppercase tracking-wider hover:bg-tile transition duration-150 active:scale-[0.98]"
-                >
-                  View uniform list
-                  <ArrowUpRight size={14} strokeWidth={2} />
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </motion.ul>
       ) : (
         /* Empty State */
         <div className="text-center py-16 bg-surface border border-line rounded-card p-8 shadow-soft">
@@ -176,7 +192,7 @@ export default function SchoolsPage() {
               setSearchQuery("");
               setActiveTab("all");
             }}
-            className="mt-4 px-4 py-2 rounded-btn bg-ink text-white text-xs font-bold uppercase tracking-wider hover:bg-brand transition"
+            className="motion-btn mt-4 px-4 py-2 rounded-btn bg-ink text-white text-xs font-bold uppercase tracking-wider hover:bg-brand"
           >
             Reset Filters
           </button>
@@ -189,7 +205,7 @@ export default function SchoolsPage() {
           <button
             type="button"
             onClick={() => setVisibleCount((prev) => prev + 6)}
-            className="px-6 py-2.5 rounded-btn border border-ink text-ink font-bold text-xs uppercase tracking-wider hover:bg-tile transition"
+            className="motion-btn px-6 py-2.5 rounded-btn border border-ink text-ink font-bold text-xs uppercase tracking-wider hover:bg-tile"
           >
             Load More Schools
           </button>
@@ -197,7 +213,8 @@ export default function SchoolsPage() {
       )}
 
       {/* 2-Column High-Contrast Institutional Request Banner */}
-      <div className="relative bg-[#111111] text-white rounded-card p-6 md:p-8 overflow-hidden shadow-card border border-white/10">
+      <Reveal>
+        <div className="relative bg-[#111111] text-white rounded-card p-6 md:p-8 overflow-hidden shadow-card border border-white/10">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
           {/* Left Column: Copy & Helpline */}
           <div className="lg:col-span-2 space-y-3">
@@ -223,10 +240,10 @@ export default function SchoolsPage() {
                   School Desk Helpline
                 </span>
                 <a
-                  href="tel:18002001979"
-                  className="text-base font-bold text-white hover:text-brand-tint transition"
+                  href={shopConfig.phoneHref}
+                  className="text-base font-bold text-white hover:text-brand-tint transition font-tabular"
                 >
-                  1800-200-1979 (Toll-Free)
+                  {shopConfig.phone}
                 </a>
               </div>
             </div>
@@ -237,7 +254,7 @@ export default function SchoolsPage() {
             <button
               type="button"
               onClick={() => alert("School addition request received. Our desk will contact you within 24 hours.")}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-btn bg-brand text-white font-bold text-xs uppercase tracking-wider hover:bg-brand-dark transition duration-150 active:scale-[0.98] shadow-md"
+              className="motion-btn motion-arrow-ur w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-btn bg-brand text-white font-bold text-xs uppercase tracking-wider hover:bg-brand-dark shadow-md"
             >
               REQUEST SCHOOL ADDITION
               <ArrowUpRight size={15} strokeWidth={2.5} />
@@ -250,7 +267,8 @@ export default function SchoolsPage() {
           <span>Official supplier for 80+ institutions across North India</span>
           <span className="text-[11px]">Est. 1979</span>
         </div>
-      </div>
+        </div>
+      </Reveal>
     </div>
   );
 }

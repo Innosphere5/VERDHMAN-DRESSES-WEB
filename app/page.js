@@ -4,8 +4,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { Award, Ruler, RotateCcw } from "lucide-react";
 import SectionHeader from "@/components/ui/SectionHeader";
+import Reveal from "@/components/ui/Reveal";
 import HeroSlideshow from "@/components/home/HeroSlideshow";
 import CategorySlider from "@/components/home/CategorySlider";
+import ReviewsMarquee from "@/components/home/ReviewsMarquee";
+import Footer from "@/components/layout/Footer";
 import { recommendedForUser } from "@/data/products";
 import { useProfile } from "@/context/ProfileContext";
 import { formatPrice } from "@/lib/format";
@@ -38,7 +41,8 @@ export default function HomePage() {
   ]).join(" & ");
 
   return (
-    <div className="w-full space-y-8 md:space-y-12 pb-14 bg-paper text-ink">
+    <>
+      <div className="w-full space-y-8 md:space-y-12 pb-14 bg-paper text-ink">
       {/* 1. Dynamic RTL Full-Bleed Hero Section (Single Source) */}
       <HeroSlideshow />
 
@@ -56,10 +60,10 @@ export default function HomePage() {
             <Link
               key={item.id}
               href={`/product/${item.productId}`}
-              className="group bg-surface border border-line rounded-card p-3 flex flex-col justify-between w-[210px] sm:w-[240px] md:w-auto shrink-0 snap-start hover:shadow-card hover:border-line-strong transition duration-200"
+              className="group motion-card bg-surface border border-line rounded-card p-3 flex flex-col justify-between w-[210px] sm:w-[240px] md:w-auto shrink-0 snap-start hover:border-line-strong"
             >
               {/* Product Photo Box: bg-tile with border-line */}
-              <div className="relative w-full aspect-square bg-tile rounded-[10px] overflow-hidden flex items-center justify-center mb-2.5 border border-line">
+              <div className="motion-card-media relative w-full aspect-square bg-tile rounded-[10px] overflow-hidden flex items-center justify-center mb-2.5 border border-line">
                 <span
                   className={cn(
                     "absolute top-2 left-2 z-10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-[4px] shadow-xs",
@@ -74,7 +78,7 @@ export default function HomePage() {
                   src={item.image}
                   alt={item.title}
                   fill
-                  className="object-cover group-hover:scale-105 transition duration-500"
+                  className="object-cover"
                   sizes="(max-width: 640px) 210px, (max-width: 1024px) 33vw, 380px"
                 />
               </div>
@@ -109,6 +113,9 @@ export default function HomePage() {
         <CategorySlider />
       </section>
 
+      {/* Parent Reviews Two-Row Horizontal Marquee */}
+      <ReviewsMarquee />
+
       {/* 4. "Why Parents Trust Vardhman" Trust Badges */}
       <section className="mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-10">
         <div className="space-y-4">
@@ -117,30 +124,31 @@ export default function HomePage() {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
-            {TRUST_BADGES.map((badge) => {
+            {TRUST_BADGES.map((badge, idx) => {
               const Icon = badge.icon;
               return (
-                <div
-                  key={badge.title}
-                  className="bg-surface border border-line rounded-card p-4 flex items-center gap-3.5 shadow-soft hover:shadow-card transition duration-200"
-                >
-                  <div className="w-11 h-11 rounded-full bg-brand-tint text-brand flex items-center justify-center shrink-0 border border-brand-line">
-                    <Icon size={20} strokeWidth={1.8} />
+                <Reveal key={badge.title} index={idx}>
+                  <div className="bg-surface border border-line rounded-card p-4 flex items-center gap-3.5 shadow-soft h-full">
+                    <div className="w-11 h-11 rounded-full bg-brand-tint text-brand flex items-center justify-center shrink-0 border border-brand-line">
+                      <Icon size={20} strokeWidth={1.8} />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-ink text-xs sm:text-sm">
+                        {badge.title}
+                      </h3>
+                      <p className="text-xs text-muted mt-0.5">
+                        {badge.subtitle}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-bold text-ink text-xs sm:text-sm">
-                      {badge.title}
-                    </h3>
-                    <p className="text-xs text-muted mt-0.5">
-                      {badge.subtitle}
-                    </p>
-                  </div>
-                </div>
+                </Reveal>
               );
             })}
           </div>
         </div>
       </section>
-    </div>
+      </div>
+      <Footer />
+    </>
   );
 }

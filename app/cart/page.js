@@ -257,7 +257,7 @@ export default function CartPage() {
 
               {/* Red PROCEED TO CHECKOUT Button */}
               <Link
-                href="/checkout"
+                href="/checkout/address"
                 className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-btn bg-brand text-white text-xs font-bold uppercase tracking-wider hover:bg-brand-dark transition duration-150 active:scale-[0.98] shadow-md"
               >
                 PROCEED TO CHECKOUT

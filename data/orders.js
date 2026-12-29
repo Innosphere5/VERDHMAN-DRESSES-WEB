@@ -4,6 +4,52 @@
  * Catalog prices matched accurately (e.g. Wool-Blend Winter Blazer = ₹1,650)
  */
 
+const DEFAULT_DELIVERY_ADDRESS = {
+  fullName: "Rohan Sharma",
+  mobile: "+91 00000 00000", // DUMMY - replace before launch
+  line1: "H.No. 42, First Floor, Model Town Phase 2",
+  landmark: "Near Rose Garden",
+  city: "Bathinda",
+  state: "Punjab",
+  pincode: "151001",
+};
+
+const BASE_TIMELINE_STEPS = [
+  { key: "placed", label: "Placed" },
+  { key: "packed", label: "Packed" },
+  { key: "shipped", label: "Shipped" },
+  { key: "out-for-delivery", label: "Out for delivery" },
+  { key: "delivered", label: "Delivered" },
+];
+
+const STATUS_TO_TIMELINE_INDEX = {
+  placed: 0,
+  packed: 1,
+  shipped: 2,
+  "out-for-delivery": 3,
+  delivered: 4,
+};
+
+function buildOrderTimeline(order) {
+  const activeIdx = STATUS_TO_TIMELINE_INDEX[order.status];
+  if (activeIdx === undefined) return [];
+  const overrides = order.timelineDetails || {};
+
+  return BASE_TIMELINE_STEPS.map((step, idx) => {
+    const completed = idx <= activeIdx;
+    const isCurrent = idx === activeIdx;
+    const detail = overrides[step.key] || null;
+    return {
+      ...step,
+      completed,
+      isCurrent,
+      date: completed ? detail?.date || order.formattedDate : null,
+      time: completed ? detail?.time || null : null,
+      location: completed ? detail?.location || null : null,
+    };
+  });
+}
+
 export const orders = [
   // --- ONGOING ORDERS (4 orders spanning tracker steps) ---
   {
@@ -40,6 +86,15 @@ export const orders = [
       eta: "Arriving Mon, 16 Nov",
     },
     payment: "Payment Cleared",
+    paymentMethod: "UPI",
+    deliveryCharge: 0,
+    address: DEFAULT_DELIVERY_ADDRESS,
+    timelineDetails: {
+      placed: { date: "14 Nov 2026", time: "10:15 AM", location: "Online Order · Bathinda" },
+      packed: { date: "14 Nov 2026", time: "03:40 PM", location: "Vardhman Store, Main Road, Nai Basti" },
+      shipped: { date: "15 Nov 2026", time: "09:20 AM", location: "Bathinda Dispatch Hub" },
+      "out-for-delivery": { date: "16 Nov 2026", time: "08:55 AM", location: "Local Delivery Partner · Model Town" },
+    },
   },
   {
     id: "VU-24602",
@@ -68,6 +123,13 @@ export const orders = [
       eta: "Shipping by Thu, 19 Nov",
     },
     payment: "Payment Cleared",
+    paymentMethod: "Card",
+    deliveryCharge: 0,
+    address: DEFAULT_DELIVERY_ADDRESS,
+    timelineDetails: {
+      placed: { date: "12 Nov 2026", time: "11:05 AM", location: "Online Order · Bathinda" },
+      packed: { date: "13 Nov 2026", time: "06:45 PM", location: "Vardhman Store, Main Road, Nai Basti" },
+    },
   },
   {
     id: "VU-24580",
@@ -103,6 +165,14 @@ export const orders = [
       eta: "In Transit • Arriving Fri, 20 Nov",
     },
     payment: "Payment Cleared",
+    paymentMethod: "Net banking",
+    deliveryCharge: 0,
+    address: DEFAULT_DELIVERY_ADDRESS,
+    timelineDetails: {
+      placed: { date: "10 Nov 2026", time: "09:30 AM", location: "Online Order · Bathinda" },
+      packed: { date: "10 Nov 2026", time: "04:15 PM", location: "Vardhman Store, Main Road, Nai Basti" },
+      shipped: { date: "11 Nov 2026", time: "02:15 PM", location: "Bathinda Dispatch Hub" },
+    },
   },
   {
     id: "VU-24550",
@@ -138,6 +208,12 @@ export const orders = [
       eta: "Processing at Central Warehouse",
     },
     payment: "Payment Cleared",
+    paymentMethod: "Cash on delivery",
+    deliveryCharge: 0,
+    address: DEFAULT_DELIVERY_ADDRESS,
+    timelineDetails: {
+      placed: { date: "9 Nov 2026", time: "12:10 PM", location: "Online Order · Bathinda" },
+    },
   },
 
   // --- DELIVERED ORDERS (3 orders) ---
@@ -166,6 +242,16 @@ export const orders = [
       eta: "Delivered on Sat, 8 Nov",
     },
     payment: "Payment Cleared",
+    paymentMethod: "UPI",
+    deliveryCharge: 0,
+    address: DEFAULT_DELIVERY_ADDRESS,
+    timelineDetails: {
+      placed: { date: "5 Nov 2026", time: "10:00 AM", location: "Online Order · Bathinda" },
+      packed: { date: "5 Nov 2026", time: "03:20 PM", location: "Vardhman Store, Main Road, Nai Basti" },
+      shipped: { date: "6 Nov 2026", time: "10:15 AM", location: "Bathinda Dispatch Hub" },
+      "out-for-delivery": { date: "8 Nov 2026", time: "09:10 AM", location: "Local Delivery Partner · Model Town" },
+      delivered: { date: "8 Nov 2026", time: "01:35 PM", location: "Delivered to customer · Bathinda" },
+    },
     exchangeAvailable: "Exchange available till 27 Nov",
   },
   {
@@ -202,6 +288,16 @@ export const orders = [
       eta: "Delivered on Tue, 27 Oct",
     },
     payment: "Payment Cleared",
+    paymentMethod: "Card",
+    deliveryCharge: 0,
+    address: DEFAULT_DELIVERY_ADDRESS,
+    timelineDetails: {
+      placed: { date: "24 Oct 2026", time: "01:12 PM", location: "Online Order · Bathinda" },
+      packed: { date: "24 Oct 2026", time: "05:50 PM", location: "Vardhman Store, Main Road, Nai Basti" },
+      shipped: { date: "25 Oct 2026", time: "11:00 AM", location: "Bathinda Dispatch Hub" },
+      "out-for-delivery": { date: "27 Oct 2026", time: "09:40 AM", location: "Local Delivery Partner · Model Town" },
+      delivered: { date: "27 Oct 2026", time: "03:05 PM", location: "Delivered to customer · Bathinda" },
+    },
     exchangeAvailable: "Exchange window closed",
   },
   {
@@ -238,6 +334,16 @@ export const orders = [
       eta: "Delivered on Sat, 18 Oct",
     },
     payment: "Payment Cleared",
+    paymentMethod: "UPI",
+    deliveryCharge: 0,
+    address: DEFAULT_DELIVERY_ADDRESS,
+    timelineDetails: {
+      placed: { date: "15 Oct 2026", time: "09:45 AM", location: "Online Order · Bathinda" },
+      packed: { date: "15 Oct 2026", time: "04:00 PM", location: "Vardhman Store, Main Road, Nai Basti" },
+      shipped: { date: "16 Oct 2026", time: "10:30 AM", location: "Bathinda Dispatch Hub" },
+      "out-for-delivery": { date: "18 Oct 2026", time: "08:50 AM", location: "Local Delivery Partner · Model Town" },
+      delivered: { date: "18 Oct 2026", time: "12:20 PM", location: "Delivered to customer · Bathinda" },
+    },
     exchangeAvailable: "Exchange window closed",
   },
 
@@ -267,7 +373,12 @@ export const orders = [
       eta: "Refund processed to source account",
     },
     payment: "Refund Completed",
+    paymentMethod: "UPI",
+    deliveryCharge: 0,
+    address: DEFAULT_DELIVERY_ADDRESS,
     note: "Cancelled by parent - size reorder placed",
+    cancellationReason: "Cancelled by parent - size reorder placed",
+    refundNote: "Refund processed to the original payment method (5-7 working days).",
   },
   {
     id: "VU-23420",
@@ -294,9 +405,28 @@ export const orders = [
       eta: "Cancelled prior to warehouse packing",
     },
     payment: "Payment Cleared",
+    paymentMethod: "Card",
+    deliveryCharge: 0,
+    address: DEFAULT_DELIVERY_ADDRESS,
     note: "Duplicate order cancelled by customer",
+    cancellationReason: "Duplicate order cancelled by customer",
+    refundNote: "If paid, your refund will be processed to the original payment method (5-7 working days).",
   },
 ];
+
+export function getOrderById(orderId) {
+  const found = orders.find((o) => o.id === orderId);
+  if (!found) return null;
+  const itemsSubtotal = found.items.reduce(
+    (sum, item) => sum + item.price * item.qty,
+    0
+  );
+  return {
+    ...found,
+    itemsSubtotal,
+    timeline: buildOrderTimeline(found),
+  };
+}
 
 export const orderTabs = [
   { id: "ongoing", label: "ONGOING" },

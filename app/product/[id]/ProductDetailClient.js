@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Star, Heart, Shield, RotateCcw, Check, ShoppingCart } from "lucide-react";
@@ -21,13 +21,21 @@ export default function ProductDetailClient({ productId }) {
   const { toggleWishlist, isWishlisted } = useWishlist();
   const wishlisted = isWishlisted(product.id);
   const [added, setAdded] = useState(false);
+  const addedTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    };
+  }, []);
 
   const handleAddToCart = () => {
     for (let i = 0; i < qty; i++) {
       addToCart(product, selectedSize, product.schoolBadges?.[0] || "");
     }
     setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
+    if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    addedTimerRef.current = setTimeout(() => setAdded(false), 2000);
   };
 
   return (
@@ -56,7 +64,7 @@ export default function ProductDetailClient({ productId }) {
           <button
             type="button"
             onClick={() => toggleWishlist(product)}
-            className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-surface border border-line flex items-center justify-center text-ink hover:text-brand transition shadow-soft"
+            className="motion-btn absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-surface border border-line flex items-center justify-center text-ink hover:text-brand shadow-soft"
             aria-label="Wishlist toggle"
           >
             <Heart
@@ -145,7 +153,7 @@ export default function ProductDetailClient({ productId }) {
                     type="button"
                     onClick={() => setSelectedSize(sz)}
                     className={cn(
-                      "w-11 h-10 rounded-btn border text-xs font-bold uppercase transition",
+                      "motion-btn w-11 h-10 rounded-btn border text-xs font-bold uppercase",
                       selectedSize === sz
                         ? "border-brand bg-brand-tint text-brand ring-1 ring-brand"
                         : "border-line bg-surface text-ink hover:border-line-strong hover:bg-tile"
@@ -171,7 +179,8 @@ export default function ProductDetailClient({ productId }) {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="flex-1 py-3 px-6 rounded-btn bg-ink text-white font-bold text-xs uppercase tracking-wider hover:bg-black transition duration-150 flex items-center justify-center gap-2 active:scale-[0.98] shadow-soft"
+                aria-live="polite"
+                className="motion-btn flex-1 py-3 px-6 rounded-btn bg-ink text-white font-bold text-xs uppercase tracking-wider hover:bg-black flex items-center justify-center gap-2 shadow-soft"
               >
                 {added ? (
                   <>
@@ -188,7 +197,7 @@ export default function ProductDetailClient({ productId }) {
 
               <Link
                 href="/cart"
-                className="py-3 px-6 rounded-btn border border-line-strong bg-surface text-ink font-bold text-xs uppercase tracking-wider hover:bg-tile transition flex items-center justify-center shadow-soft"
+                className="motion-btn py-3 px-6 rounded-btn border border-line-strong bg-surface text-ink font-bold text-xs uppercase tracking-wider hover:bg-tile flex items-center justify-center shadow-soft"
               >
                 VIEW CART
               </Link>
