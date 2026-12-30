@@ -7,6 +7,7 @@ import SectionHeader from "@/components/ui/SectionHeader";
 import Reveal from "@/components/ui/Reveal";
 import TiltCard from "@/components/ui/TiltCard";
 import HeroSlideshow from "@/components/home/HeroSlideshow";
+import PartnerSchoolsMarquee from "@/components/home/PartnerSchoolsMarquee";
 import CategorySlider from "@/components/home/CategorySlider";
 import ReviewsMarquee from "@/components/home/ReviewsMarquee";
 import HomeFaqSection from "@/components/home/HomeFaqSection";
@@ -45,8 +46,11 @@ export default function HomePage() {
   return (
     <>
       <div className="w-full space-y-8 md:space-y-12 pb-14 bg-paper text-ink">
-      {/* 1. Hero Slideshow with Scroll Parallax */}
-      <HeroSlideshow />
+      {/* 1. Hero Slideshow + Flush Partner Schools Brand Marquee */}
+      <div>
+        <HeroSlideshow />
+        <PartnerSchoolsMarquee />
+      </div>
 
       {/* 2. "Rohan, still looking for these?" with REAL photographic cards */}
       <section className="mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-10">
