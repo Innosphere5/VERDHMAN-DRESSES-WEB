@@ -153,7 +153,7 @@ export default function ReviewsMarquee() {
       className="mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-10"
       aria-label="Parent reviews"
     >
-      <h2 className="text-xl md:text-2xl font-bold text-ink tracking-tight mb-4">
+      <h2 className="text-xl md:text-2xl font-bold text-ink tracking-tight mb-4 vsu-rv">
         What parents say
       </h2>
 

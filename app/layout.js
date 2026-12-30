@@ -10,6 +10,7 @@ import MotionProvider from "@/components/providers/MotionProvider";
 import Header from "@/components/layout/Header";
 import PageTransition from "@/components/layout/PageTransition";
 import BottomNav from "@/components/layout/BottomNav";
+import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
 import Toast from "@/components/ui/Toast";
 
 const roboto = Roboto({
@@ -60,6 +61,9 @@ export default function RootLayout({ children }) {
               <CartProvider>
                 <WishlistProvider>
                   <ProfileProvider>
+                    <Suspense fallback={null}>
+                      <ScrollProgressBar />
+                    </Suspense>
                     <Suspense fallback={<div className="h-16 bg-paper" />}>
                       <Header />
                     </Suspense>

@@ -254,6 +254,7 @@ export default function Footer() {
 
   return (
     <footer className="relative z-0 bg-paper text-body mt-auto px-3 pt-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:px-6 md:pt-8 md:pb-8 overflow-x-clip">
+      <div className="vsu-rv vsu-rv-footer">
       <div
         ref={cardRef}
         onPointerDown={handleCardPointerDown}
@@ -347,6 +348,7 @@ export default function Footer() {
             {shopConfig.footnote}
           </p>
         </div>
+      </div>
       </div>
     </footer>
   );

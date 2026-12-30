@@ -5,9 +5,11 @@ import Image from "next/image";
 import { Award, Ruler, RotateCcw } from "lucide-react";
 import SectionHeader from "@/components/ui/SectionHeader";
 import Reveal from "@/components/ui/Reveal";
+import TiltCard from "@/components/ui/TiltCard";
 import HeroSlideshow from "@/components/home/HeroSlideshow";
 import CategorySlider from "@/components/home/CategorySlider";
 import ReviewsMarquee from "@/components/home/ReviewsMarquee";
+import HomeFaqSection from "@/components/home/HomeFaqSection";
 import Footer from "@/components/layout/Footer";
 import { recommendedForUser } from "@/data/products";
 import { useProfile } from "@/context/ProfileContext";
@@ -43,74 +45,91 @@ export default function HomePage() {
   return (
     <>
       <div className="w-full space-y-8 md:space-y-12 pb-14 bg-paper text-ink">
-      {/* 1. Dynamic RTL Full-Bleed Hero Section (Single Source) */}
+      {/* 1. Hero Slideshow with Scroll Parallax */}
       <HeroSlideshow />
 
       {/* 2. "Rohan, still looking for these?" with REAL photographic cards */}
       <section className="mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-10">
-        <SectionHeader
-          title={`${userName}, still looking for these?`}
-          subtitle={`Based on ${userSchools} uniform records`}
-          viewAllHref="/shop"
-        />
+        <div className="vsu-rv">
+          <SectionHeader
+            title={`${userName}, still looking for these?`}
+            subtitle={`Based on ${userSchools} uniform records`}
+            viewAllHref="/shop"
+          />
+        </div>
 
         {/* 3 real cards side-by-side matching the Figma mockup */}
-        <div className="flex md:grid md:grid-cols-3 gap-3 md:gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2">
-          {recommendedForUser.map((item) => (
-            <Link
+        <div
+          data-lenis-prevent
+          className="flex md:grid md:grid-cols-3 gap-3 md:gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2"
+        >
+          {recommendedForUser.map((item, idx) => (
+            <Reveal
               key={item.id}
-              href={`/product/${item.productId}`}
-              className="group motion-card bg-surface border border-line rounded-card p-3 flex flex-col justify-between w-[210px] sm:w-[240px] md:w-auto shrink-0 snap-start hover:border-line-strong"
+              index={idx}
+              y={18}
+              className="w-[210px] sm:w-[240px] md:w-auto shrink-0 snap-start"
             >
-              {/* Product Photo Box: bg-tile with border-line */}
-              <div className="motion-card-media relative w-full aspect-square bg-tile rounded-[10px] overflow-hidden flex items-center justify-center mb-2.5 border border-line">
-                <span
-                  className={cn(
-                    "absolute top-2 left-2 z-10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-[4px] shadow-xs",
-                    item.tagColor === "ink"
-                      ? "bg-ink text-white"
-                      : "bg-brand text-white"
-                  )}
+              <TiltCard maxRotate={3.5} glare={false} className="h-full">
+                <Link
+                  href={`/product/${item.productId}`}
+                  className="group motion-card bg-surface border border-line rounded-card p-3 flex flex-col justify-between h-full hover:border-line-strong"
                 >
-                  {item.tag}
-                </span>
-                <Image
-                  src={item.image}
-                  alt={item.title}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 640px) 210px, (max-width: 1024px) 33vw, 380px"
-                />
-              </div>
-
-              {/* Text details with tabular price & strike-through MRP */}
-              <div className="space-y-1">
-                <p className="text-[10px] text-muted uppercase font-semibold tracking-wider">
-                  {item.school}
-                </p>
-                <h3 className="font-semibold text-xs sm:text-sm text-ink truncate group-hover:text-brand transition">
-                  {item.title}
-                </h3>
-                <div className="flex items-baseline gap-2 pt-0.5">
-                  <span className="text-sm sm:text-base font-bold text-ink font-tabular">
-                    {formatPrice(item.price)}
-                  </span>
-                  {item.mrp && (
-                    <span className="text-xs text-muted line-through font-tabular">
-                      {formatPrice(item.mrp)}
+                  {/* Product Photo Box: bg-tile with border-line */}
+                  <div className="motion-card-media relative w-full aspect-square bg-tile rounded-[10px] overflow-hidden flex items-center justify-center mb-2.5 border border-line">
+                    <span
+                      className={cn(
+                        "absolute top-2 left-2 z-10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-[4px] shadow-xs",
+                        item.tagColor === "ink"
+                          ? "bg-ink text-white"
+                          : "bg-brand text-white"
+                      )}
+                    >
+                      {item.tag}
                     </span>
-                  )}
-                </div>
-              </div>
-            </Link>
+                    <Image
+                      src={item.image}
+                      alt={item.title}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 640px) 210px, (max-width: 1024px) 33vw, 380px"
+                    />
+                  </div>
+
+                  {/* Text details with tabular price & strike-through MRP */}
+                  <div className="space-y-1">
+                    <p className="text-[10px] text-muted uppercase font-semibold tracking-wider">
+                      {item.school}
+                    </p>
+                    <h3 className="font-semibold text-xs sm:text-sm text-ink truncate group-hover:text-brand transition">
+                      {item.title}
+                    </h3>
+                    <div className="flex items-baseline gap-2 pt-0.5">
+                      <span className="text-sm sm:text-base font-bold text-ink font-tabular">
+                        {formatPrice(item.price)}
+                      </span>
+                      {item.mrp && (
+                        <span className="text-xs text-muted line-through font-tabular">
+                          {formatPrice(item.mrp)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </Link>
+              </TiltCard>
+            </Reveal>
           ))}
         </div>
       </section>
 
       {/* 3. "Shop uniforms" 6-Category Dynamic Auto-Slider */}
       <section className="mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-10">
-        <SectionHeader title="Shop uniforms" viewAllHref="/shop" />
-        <CategorySlider />
+        <div className="vsu-rv">
+          <SectionHeader title="Shop uniforms" viewAllHref="/shop" />
+        </div>
+        <Reveal y={20}>
+          <CategorySlider />
+        </Reveal>
       </section>
 
       {/* Parent Reviews Two-Row Horizontal Marquee */}
@@ -119,7 +138,7 @@ export default function HomePage() {
       {/* 4. "Why Parents Trust Vardhman" Trust Badges */}
       <section className="mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-10">
         <div className="space-y-4">
-          <h2 className="text-lg md:text-xl font-bold text-ink">
+          <h2 className="text-lg md:text-xl font-bold text-ink vsu-rv">
             Why parents trust Vardhman
           </h2>
 
@@ -127,9 +146,9 @@ export default function HomePage() {
             {TRUST_BADGES.map((badge, idx) => {
               const Icon = badge.icon;
               return (
-                <Reveal key={badge.title} index={idx}>
-                  <div className="bg-surface border border-line rounded-card p-4 flex items-center gap-3.5 shadow-soft h-full">
-                    <div className="w-11 h-11 rounded-full bg-brand-tint text-brand flex items-center justify-center shrink-0 border border-brand-line">
+                <Reveal key={badge.title} index={idx} blur>
+                  <div className="group bg-surface border border-line rounded-card p-4 flex items-center gap-3.5 shadow-soft h-full hover:border-line-strong transition-colors duration-200">
+                    <div className="w-11 h-11 rounded-full bg-brand-tint text-brand flex items-center justify-center shrink-0 border border-brand-line group-hover:bg-brand group-hover:text-white group-hover:border-brand transition-colors duration-200">
                       <Icon size={20} strokeWidth={1.8} />
                     </div>
                     <div>
@@ -147,6 +166,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* 5. Embedded Home FAQ Section */}
+      <HomeFaqSection />
       </div>
       <Footer />
     </>
