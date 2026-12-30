@@ -13,6 +13,8 @@ export default function ProductCard({
   badge,
   badgeColor,
   showClassRange = true,
+  priority = false,
+  loading,
 }) {
   const { addToCart } = useCart();
   const { toggleWishlist, isWishlisted } = useWishlist();
@@ -78,6 +80,9 @@ export default function ProductCard({
             src={product.image}
             alt={product.name}
             fill
+            priority={priority}
+            loading={loading}
+            sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
             className="object-contain p-2"
           />
         </Link>

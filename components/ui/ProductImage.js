@@ -11,6 +11,8 @@ export default function ProductImage({
   height,
   className = "",
   priority = false,
+  loading,
+  sizes,
 }) {
   const [error, setError] = useState(false);
 
@@ -93,7 +95,8 @@ export default function ProductImage({
         className={`object-cover ${className}`}
         onError={() => setError(true)}
         priority={priority}
-        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        loading={priority ? undefined : loading}
+        sizes={sizes || "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"}
       />
     );
   }
@@ -107,6 +110,7 @@ export default function ProductImage({
       className={`object-cover ${className}`}
       onError={() => setError(true)}
       priority={priority}
+      loading={priority ? undefined : loading}
     />
   );
 }
