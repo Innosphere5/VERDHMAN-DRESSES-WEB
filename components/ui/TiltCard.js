@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useReducedMotion } from "motion/react";
 
 /**
  * Subtle pointer-aware 3D tilt wrapper for cards.
  * Active strictly on hover-capable fine pointers and disabled under reduced motion.
+ * Updates DOM transforms directly via rAF (zero React re-renders on pointermove).
  * Always nest INSIDE <Reveal> so transforms never collide.
  */
 export default function TiltCard({
@@ -15,8 +16,18 @@ export default function TiltCard({
   className = "",
 }) {
   const cardRef = useRef(null);
+  const glareRef = useRef(null);
+  const rafRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+  }, []);
 
   const canTilt = () => {
     if (prefersReducedMotion || typeof window === "undefined") return false;
@@ -27,55 +38,61 @@ export default function TiltCard({
     if (e.pointerType !== "mouse" || !canTilt()) return;
     const el = cardRef.current;
     if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
 
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    const ry = (px - 0.5) * 2 * maxRotate;
-    const rx = (0.5 - py) * 2 * maxRotate;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+    if (rafRef.current !== null) return;
 
-    setTilt({
-      rx,
-      ry,
-      gx: px * 100,
-      gy: py * 100,
-      active: true,
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const px = (clientX - rect.left) / rect.width;
+      const py = (clientY - rect.top) / rect.height;
+      const ry = (px - 0.5) * 2 * maxRotate;
+      const rx = (0.5 - py) * 2 * maxRotate;
+
+      el.style.transition = "transform 120ms cubic-bezier(.22, 1, .36, 1)";
+      el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+
+      if (glare && glareRef.current) {
+        glareRef.current.style.opacity = "1";
+        glareRef.current.style.background = `radial-gradient(circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(255,255,255,0.18), transparent 60%)`;
+      }
     });
   };
 
   const handlePointerLeave = () => {
-    if (tilt.active) {
-      setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    const el = cardRef.current;
+    if (el) {
+      el.style.transition = "transform 350ms cubic-bezier(.22, 1, .36, 1)";
+      el.style.transform = "";
+    }
+    if (glare && glareRef.current) {
+      glareRef.current.style.opacity = "0";
     }
   };
-
-  const transformStyle =
-    !prefersReducedMotion && tilt.active
-      ? `perspective(900px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`
-      : undefined;
 
   return (
     <div
       ref={cardRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      style={{
-        transform: transformStyle,
-        transition: tilt.active
-          ? "transform 120ms cubic-bezier(.22, 1, .36, 1)"
-          : "transform 350ms cubic-bezier(.22, 1, .36, 1)",
-      }}
-      className={`relative ${className}`}
+      style={{ transition: "transform 350ms cubic-bezier(.22, 1, .36, 1)" }}
+      className={`relative will-change-transform ${className}`}
     >
       {children}
-      {glare && tilt.active && !prefersReducedMotion && (
+      {glare && !prefersReducedMotion && (
         <span
+          ref={glareRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-card overflow-hidden"
-          style={{
-            background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.18), transparent 60%)`,
-          }}
+          className="pointer-events-none absolute inset-0 rounded-card overflow-hidden transition-opacity duration-200"
+          style={{ opacity: 0 }}
         />
       )}
     </div>

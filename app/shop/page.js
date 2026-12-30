@@ -179,8 +179,12 @@ function ShopContent() {
       {/* 16 Products Grid in 4 columns desktop (2 columns mobile) */}
       {filteredProducts.length > 0 ? (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+          {filteredProducts.map((product, index) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              loading={index < 4 ? "eager" : undefined}
+            />
           ))}
         </div>
       ) : (
